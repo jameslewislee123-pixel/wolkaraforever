@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: Checkout upstream v1.0.25
         uses: actions/checkout@v5
@@ -17,9 +17,8 @@ jobs:
           ref: bb3e5a3446a2824f2e44ea3c41b8a1332d5e8a16
           persist-credentials: false
 
-      - name: Select Xcode 26.6 (fallback)
+      - name: Verify exact source and Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version
           test "$(git rev-parse HEAD)" = "bb3e5a3446a2824f2e44ea3c41b8a1332d5e8a16"
 
@@ -27,12 +26,14 @@ jobs:
         run: brew install xcodegen
 
       - name: Build and verify unsigned External JIT IPA
-        run: wolkaraforever/tools/package_altstore_ipa.sh
+        run: |
+          TOLKARA_SYSTEM_ROOTS=YES wolkaraforever/tools/package_ipa.sh wolkaraforever-unsigned.ipa
+          wolkaraforever/tools/verify_ipa.sh wolkaraforever-unsigned.ipa
 
       - name: Upload verified IPA
         uses: actions/upload-artifact@v4
         with:
           name: Tolkara-v1.0.25-Duo
-          path: build/ipa/wolkaraforever-unsigned.ipa
+          path: wolkaraforever-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
