@@ -1,0 +1,38 @@
+name: Tolkara v1.0.25 - Duo External JIT IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - name: Checkout upstream v1.0.25
+        uses: actions/checkout@v5
+        with:
+          repository: jklock/wolkaraforever
+          ref: bb3e5a3446a2824f2e44ea3c41b8a1332d5e8a16
+          persist-credentials: false
+
+      - name: Select Xcode 27
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)"
+          xcodebuild -version
+          test "$(git rev-parse HEAD)" = "bb3e5a3446a2824f2e44ea3c41b8a1332d5e8a16"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build and verify unsigned External JIT IPA
+        run: wolkaraforever/tools/package_altstore_ipa.sh
+
+      - name: Upload verified IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tolkara-v1.0.25-Duo
+          path: build/ipa/wolkaraforever-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
