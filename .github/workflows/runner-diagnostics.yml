@@ -1,0 +1,19 @@
+name: Runner connectivity diagnostics
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - name: Check runner startup
+        run: |
+          echo "Runner is online"
+          uname -a
+          if command -v xcodebuild >/dev/null 2>&1; then xcodebuild -version; fi
